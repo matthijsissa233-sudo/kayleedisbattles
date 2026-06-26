@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level Up Battle Arena</title>
+    <style>
+        /* Reset en Fullscreen Layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Esthetische Geanimeerde Achtergrond */
+        .background {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #2e1065, #3b0764);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Hoofdcontainer */
+        .game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px;
+            color: white;
+            text-align: center;
+        }
+
+        /* Bovenkant: Boss / Level Info */
+        .boss-header {
+            margin-top: 20px;
+            min-height: 120px;
+        }
+
+        .level-badge {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: #a855f7;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+            transition: all 0.3s;
+        }
+
+        .boss-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #f1f5f9;
+            transition: all 0.5s ease;
+        }
+
+        /* Speciale styling voor Level 10 Boss */
+        .boss-name.final-boss {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #f43f5e, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(244, 63, 94, 0.5));
+        }
+
+        /* Midden: Spelersvakken */
+        .battle-arena {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            justify-content: space-around;
+            align-items: center;
+            gap: 50px;
+        }
+
+        .player-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Inputs voor de namen */
+        .name-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 1.8rem;
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .name-input:focus {
+            border-color: #a855f7;
+        }
+
+        .name-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Win Knoppen */
+        .win-btn {
+            margin-top: 20px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 10px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .win-btn:hover {
+            background: white;
+            color: #0f172a;
+            border-color: white;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Actieve Winnaar Styling */
+        .player-card.winner {
+            background: rgba(34, 197, 94, 0.15);
+            border-color: #22c55e;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.4);
+            transform: scale(1.05);
+        }
+
+        .player-card.winner .win-btn {
+            background: #22c55e;
+            color: white;
+            border-color: #22c55e;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.6);
+        }
+
+        /* Onderkant: Volgende Level Knop */
+        .footer {
+            margin-bottom: 20px;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.6);
+        }
+        
+        .next-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Esthetische achtergrond -->
+    <div class="background"></div>
+
+    <!-- Scherm inhoud -->
+    <div class="game-container">
+        
+        <!-- Bovenkant: Begint netjes op Level 1 -->
+        <div class="boss-header">
+            <div class="level-badge" id="levelText">Level 1</div>
+            <div class="boss-name" id="bossText">De strijd begint...</div>
+        </div>
+
+        <!-- Midden: Arena met de spelers -->
+        <div class="battle-arena">
+            
+            <!-- Speler 1 -->
+            <div class="player-card" id="card1">
+                <input type="text" class="name-input" placeholder="Naam Speler 1" value="Kaylee">
+                <button class="win-btn" onclick="setWinner('card1')">Win?</button>
+            </div>
+
+            <!-- Speler 2 -->
+            <div class="player-card" id="card2">
+                <input type="text" class="name-input" placeholder="Naam Speler 2">
+                <button class="win-btn" onclick="setWinner('card2')">Win?</button>
+            </div>
+
+        </div>
+
+        <!-- Onderkant: Volgende knop -->
+        <div class="footer">
+            <button class="next-btn" id="nextButton" onclick="nextLevel()">Volgende Level</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentLevel = 1;
+
+        function setWinner(cardId) {
+            document.getElementById('card1').classList.remove('winner');
+            document.getElementById('card2').classList.remove('winner');
+            document.querySelector('#card1 .win-btn').innerText = 'Win?';
+            document.querySelector('#card2 .win-btn').innerText = 'Win?';
+
+            const winnerCard = document.getElementById(cardId);
+            winnerCard.classList.add('winner');
+            winnerCard.querySelector('.win-btn').innerText = 'Gewonnen!';
+        }
+
+        function nextLevel() {
+            const levelBadge = document.getElementById('levelText');
+            const bossTitle = document.getElementById('bossText');
+            const nextButton = document.getElementById('nextButton');
+            
+            // Als de game al klaar was en we klikken op "Opnieuw Spelen"
+            if (currentLevel === "Klaar") {
+                currentLevel = 1;
+                levelBadge.innerText = 'Level 1';
+                levelBadge.style.color = '#a855f7';
+                bossTitle.innerText = 'De strijd begint...';
+                bossTitle.classList.remove('final-boss');
+                nextButton.innerText = 'Volgende Level';
+                resetRonde();
+                return;
+            }
+
+            // Ga naar het volgende level, maar stop bij 10
+            if (currentLevel < 10) {
+                currentLevel++;
+                levelBadge.innerText = 'Level ' + currentLevel;
+
+                if (currentLevel === 10) {
+                    bossTitle.innerText = 'Final Boss Kaylee';
+                    bossTitle.classList.add('final-boss');
+                    levelBadge.style.color = '#ff4500'; // Vurige kleur voor Level 10
+                    nextButton.innerText = 'Spel Voltooien'; // Tekst verandert op level 10
+                } else {
+                    bossTitle.innerText = 'De strijd gaat door...';
+                }
+                
+                resetRonde();
+            } else if (currentLevel === 10) {
+                // Wat er gebeurt ALS je op Level 10 op de knop drukt (geen level 11!)
+                levelBadge.innerText = '👑 GEWONNEN! 👑';
+                bossTitle.innerText = 'De game is uitgespeeld!';
+                nextButton.innerText = 'Opnieuw Spelen';
+                currentLevel = "Klaar";
+            }
+        }
+
+        function resetRonde() {
+            document.getElementById('card1').classList.remove('winner');
+            document.getElementById('card2').classList.remove('winner');
+            document.querySelector('#card1 .win-btn').innerText = 'Win?';
+            document.querySelector('#card2 .win-btn').innerText = 'Win?';
+        }
+    </script>
+</body>
+</html>
